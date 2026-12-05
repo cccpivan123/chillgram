@@ -15,25 +15,26 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Настроить Java 21
+      - name: Настроить Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Установить системные пакеты
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
-      - name: Установить Buildozer и Cython
+      - name: Установить свежий Buildozer с GitHub
         run: |
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36
+          pip install git+https://github.com cython==0.29.36
 
       - name: Подготовить SDK и buildozer.spec
         run: |
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          mkdir -p /home/runner/.buildozer/android/platform
+          ln -s /usr/local/lib/android/sdk /home/runner/.buildozer/android/platform/android-sdk
           python3 -c '
           lines = [l for l in open("buildozer.spec") if not l.startswith(("android.api", "android.minapi", "android.sdk", "android.ndk", "android.sdk_path", "android.ndk_path", "android.accept_sdk_license", "android.skip_update"))]
           lines += ["\nandroid.api = 34\n", "android.minapi = 21\n", "android.sdk = 34\n", "android.ndk = 27.3.13750724\n", "android.ndk_path = /usr/local/lib/android/sdk/ndk/27.3.13750724\n", "android.sdk_path = /usr/local/lib/android/sdk\n", "android.accept_sdk_license = True\n", "android.skip_update = True\n"]
