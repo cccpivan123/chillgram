@@ -31,6 +31,14 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
+      - name: Зафиксировать стабильный Android SDK
+        run: |
+          echo "android.api = 34" >> buildozer.spec
+          echo "android.minapi = 21" >> buildozer.spec
+          echo "android.sdk = 34" >> buildozer.spec
+          echo "android.ndk = 25b" >> buildozer.spec
+          echo "android.build_tools_version = 34.0.0" >> buildozer.spec
+
       - name: Собрать APK
         run: |
           yes | buildozer -v android debug
