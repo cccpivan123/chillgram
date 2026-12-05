@@ -31,17 +31,16 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Зафиксировать стабильный Android SDK
+      - name: Настроить Android SDK
         run: |
-          echo "android.api = 34" >> buildozer.spec
-          echo "android.minapi = 21" >> buildozer.spec
-          echo "android.sdk = 34" >> buildozer.spec
-          echo "android.ndk = 25b" >> buildozer.spec
-          echo "android.build_tools_version = 34.0.0" >> buildozer.spec
+          python3 -c '
+          lines = [l for l in open("buildozer.spec") if not l.startswith(("android.api", "android.minapi", "android.sdk", "android.ndk", "android.build_tools_version", "android.accept_sdk_license"))]
+          lines += ["\nandroid.api = 34\n", "android.minapi = 21\n", "android.sdk = 34\n", "android.ndk = 27.3.13750724\n", "android.ndk_path = /usr/local/lib/android/sdk/ndk/27.3.13750724\n", "android.sdk_path = /usr/local/lib/android/sdk\n", "android.build_tools_version = 34.0.0\n", "android.accept_sdk_license = True\n"]
+          open("buildozer.spec", "w").writelines(lines)
+          '
 
       - name: Собрать APK
-        run: |
-          yes | buildozer -v android debug
+        run: yes | buildozer -v android debug
 
       - name: Загрузить готовый APK
         uses: actions/upload-artifact@v4
